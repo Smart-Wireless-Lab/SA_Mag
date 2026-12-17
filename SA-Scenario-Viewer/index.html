@@ -174,7 +174,7 @@
   </section>
 
   <footer>
-    <p>Latency runs from the start of descriptor uploading until the alignment graph is connected and the transformations are delivered. Uploaded volume counts descriptor and point-cloud payload bytes, including partial uploads. There is no timeout: every run continues until the graph is connected. The one exception is 3-robot scenario S05, where every candidate that would have aligned robot R2 received a likelihood below the threshold, so no scheme ever connects it.</p>
+    <p>Latency runs from the start of descriptor uploading until the alignment graph is connected and the transformations are delivered. Uploaded volume counts descriptor and point-cloud payload bytes, including partial uploads. There is no timeout: every run continues until the graph is connected. The only exception is the three-robot scenario S05, in which insufficient spatial overlap prevents fleet-wide alignment under all three schemes.</p>
     <p>More from this project: <a href="https://smart-wireless-lab.github.io/SA_Mag/SA-Scenario-Viewer/" aria-current="page">Simulation viewer</a> · <a href="https://smart-wireless-lab.github.io/SA_Mag/SA-Field-Test/">Field test</a> · <a href="https://smart-wireless-lab.github.io/SA_Mag/SA-Framework/">Framework</a></p>
     <p>Smart Wireless Lab · Robotics and Computer Vision Lab · Inha University</p>
   </footer>
