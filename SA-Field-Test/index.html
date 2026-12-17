@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Three LiDAR robots share their SLAM maps over a 5G V2X sidelink on a university campus and align their coordinate frames, directly and indirectly.">
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="Spatial Alignment Field Test">
+<meta property="og:description" content="Three LiDAR robots share their SLAM maps over a 5G V2X sidelink on a university campus and align their coordinate frames, directly and indirectly.">
+<meta property="og:image" content="https://smart-wireless-lab.github.io/SA_Mag/SA-Field-Test/media/poster_field.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Spatial Alignment Field Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --ground: #f3f5f8; --surface: #ffffff; --ink: #17202d; --muted: #5a6575; --line: #dbe1e9;
+    --accent: #2b4372; --accent-ink: #ffffff; --chip: #e9edf3; --focus: #3169b5; --now: #e4ecf8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ground: #0e131b; --surface: #161d28; --ink: #e5eaf1; --muted: #9aa5b4; --line: #273142;
+      --accent: #8fa9e0; --accent-ink: #0e131b; --chip: #1f2836; --focus: #78a2ec; --now: #1c2a42;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #0e131b; --surface: #161d28; --ink: #e5eaf1; --muted: #9aa5b4; --line: #273142;
+    --accent: #8fa9e0; --accent-ink: #0e131b; --chip: #1f2836; --focus: #78a2ec; --now: #1c2a42;
+  }
+  body { margin: 0; background: var(--ground); color: var(--ink);
+    font: 16px/1.5 "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif; padding-inline: 16px; padding-block: 28px 48px; }
+  .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 28px; }
+  header { display: grid; gap: 10px; }
+  .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; font-weight: 700; text-wrap: balance; }
+  .lede { margin: 0; color: var(--muted); }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+  .facts li { background: var(--chip); border-radius: 999px; padding: 3px 12px; font-size: 14px; }
+  section { display: grid; gap: 12px; }
+  h2 { margin: 0; font-size: 22px; line-height: 1.25; text-wrap: balance; }
+  .video { width: 100%; aspect-ratio: 16 / 9; background: var(--chip); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .video video { width: 100%; height: 100%; display: block; background: #fff; object-fit: contain; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .row-label { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 4px 12px; cursor: pointer; min-width: 52px; }
+  .seg button:hover { border-color: var(--accent); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+  .guide div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .guide dt { font-weight: 600; margin-bottom: 4px; }
+  .guide dd { margin: 0; color: var(--muted); }
+  .note { margin: 0; color: var(--muted); font-size: 15px; }
+  .chapters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .chapters button { width: 100%; height: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer;
+    display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: start; align-content: start; }
+  .chapters button:hover { border-color: var(--accent); }
+  .chapters button[aria-current="step"] { background: var(--now); border-color: var(--accent); }
+  .chapters .no { grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; }
+  .chapters .t { font-weight: 600; }
+  .chapters .t time { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 400; font-size: 13px; color: var(--muted);
+    margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .chapters .d { color: var(--muted); font-size: 15px; }
+  footer { color: var(--muted); font-size: 14px; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 18px; }
+  footer p { margin: 0; }
+  footer a { color: var(--accent); }
+  footer a[aria-current="page"] { color: var(--ink); text-decoration: none; font-weight: 600; }
+  @media (max-width: 760px) { .guide, .chapters { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Field experiment · multi-robot SLAM over 5G V2X sidelink</div>
+    <h1>Spatial Alignment Field Test</h1>
+    <p class="lede">Three robots explore a campus, each building its own LiDAR SLAM map, and exchange data directly with one another over a 5G V2X sidelink. Watch Robots 1 and 2 align their coordinate frames, then Robots 1 and 3. At that moment Robots 2 and 3 become aligned as well: their relative pose follows from their two alignments with Robot 1, so they never match their own data. Once aligned, each robot can place its teammates&#x27; data in its own map and request only the parts it has not mapped yet.</p>
+    <ul class="facts" aria-label="Key facts"><li>3 robots · LiDAR + IMU</li><li>5G V2X sidelink · PC5 · 5.9 GHz</li><li>Inha Aerospace Campus, Incheon</li><li>About 15 min, shown at 4×</li></ul>
+  </header>
+
+  <section aria-label="Video">
+    <div class="video"><video id="vid" controls playsinline muted preload="metadata" poster="media/poster_field.jpg" src="media/field.mp4"></video></div>
+    <div class="bar">
+      <div class="row-label" id="lab-r">Playback speed</div>
+      <div class="seg" id="pick-r" role="group" aria-labelledby="lab-r"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-g">
+    <h2 id="h-g">What&#x27;s on screen</h2>
+    <dl class="guide">
+      <div><dt>Robot screens</dt><dd>Each robot&#x27;s own map, in its color, with its teammates&#x27; maps added once they are aligned. The inset is the robot&#x27;s camera view.</dd></div>
+      <div><dt>V2X sidelink</dt><dd>The link state of every robot pair (connected, no signal, channel closed) and the metadata, global descriptor, and feature point cloud traffic in each direction.</dd></div>
+      <div><dt>Map</dt><dd>Robot positions and paths on a satellite view; dotted lines mark active links.</dd></div>
+      <div><dt>Side panels</dt><dd>Distances between robots, data relayed through a third robot, and the received rate and loss for each data type.</dd></div>
+    </dl>
+    <p class="note">Rainbow Robotics four-wheeled robots, each with an Ouster OS1-128 or RoboSense Fairy LiDAR, an IMU, and an ETTIFOS SIRIUS V2X device. All robot pairs communicate directly whenever their channels are available.</p>
+  </section>
+
+  <footer>
+    <p>More from this project: <a href="https://smart-wireless-lab.github.io/SA_Mag/SA-Scenario-Viewer/">Simulation viewer</a> · <a href="https://smart-wireless-lab.github.io/SA_Mag/SA-Field-Test/" aria-current="page">Field test</a> · <a href="https://smart-wireless-lab.github.io/SA_Mag/SA-Framework/">Framework</a></p>
+    <p>Smart Wireless Lab · Robotics and Computer Vision Lab · Inha University</p>
+  </footer>
+</div>
+<script>
+(function () {
+  const v = document.getElementById("vid"), pickR = document.getElementById("pick-r");
+  const RATES = [0.5, 1, 1.5, 2];
+  let rate = 1;
+  function applyRate() {
+    v.defaultPlaybackRate = rate; v.playbackRate = rate;
+    RATES.forEach(x => document.getElementById("r-" + x).setAttribute("aria-pressed", String(x === rate)));
+  }
+  RATES.forEach(x => {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "r-" + x; b.textContent = x + "×";
+    b.addEventListener("click", () => { rate = x; applyRate(); });
+    pickR.appendChild(b);
+  });
+  v.addEventListener("loadedmetadata", () => { v.playbackRate = rate; });
+  applyRate();
+  const ch = [...document.querySelectorAll(".chapters button")];
+  if (ch.length) {
+    const at = ch.map(b => parseFloat(b.dataset.t));
+    ch.forEach(b => b.addEventListener("click", () => {
+      v.currentTime = parseFloat(b.dataset.t); v.play().catch(() => {});
+    }));
+    const mark = () => {
+      let k = -1; at.forEach((t, i) => { if (v.currentTime + 0.05 >= t) k = i; });
+      ch.forEach((b, i) => { if (i === k) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    };
+    v.addEventListener("timeupdate", mark); v.addEventListener("seeked", mark);
+  }
+})();
+</script>
+</body>
+</html>

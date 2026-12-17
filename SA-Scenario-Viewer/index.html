@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Replays of the integrated Sionna RT and Isaac Sim simulation of AI-RAN coordination for multi-robot spatial alignment: 3 to 21 robots, ten scenarios each, three uploading schemes on the same clock.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Spatial Alignment Viewer">
+<meta property="og:description" content="Replays of the integrated Sionna RT and Isaac Sim simulation of AI-RAN coordination for multi-robot spatial alignment: 3 to 21 robots, ten scenarios each, three uploading schemes on the same clock.">
+<meta property="og:image" content="https://smart-wireless-lab.github.io/SA_Mag/SA-Scenario-Viewer/media/poster_C_N12_S02.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Spatial Alignment Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --ground: #f3f5f8;
+    --surface: #ffffff;
+    --ink: #17202d;
+    --muted: #5a6575;
+    --line: #dbe1e9;
+    --accent: #2b4372;
+    --accent-ink: #ffffff;
+    --full: #1f8a70;
+    --thr: #b86400;
+    --prop: #3169b5;
+    --bad: #a3322f;
+    --bad-soft: #f6e4e2;
+    --ok-soft: #e4ecf8;
+    --chip: #e9edf3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ground: #0e131b;
+      --surface: #161d28;
+      --ink: #e5eaf1;
+      --muted: #9aa5b4;
+      --line: #273142;
+      --accent: #8fa9e0;
+      --accent-ink: #0e131b;
+      --full: #43bd9b;
+      --thr: #e6a04a;
+      --prop: #78a2ec;
+      --bad: #ee8a84;
+      --bad-soft: #3a2224;
+      --ok-soft: #1c2a42;
+      --chip: #1f2836;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #0e131b;
+    --surface: #161d28;
+    --ink: #e5eaf1;
+    --muted: #9aa5b4;
+    --line: #273142;
+    --accent: #8fa9e0;
+    --accent-ink: #0e131b;
+    --full: #43bd9b;
+    --thr: #e6a04a;
+    --prop: #78a2ec;
+    --bad: #ee8a84;
+    --bad-soft: #3a2224;
+    --ok-soft: #1c2a42;
+    --chip: #1f2836;
+  }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font: 16px/1.5 "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+    padding-inline: 16px;
+    padding-block: 28px 48px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 28px; }
+  header { display: grid; gap: 10px; }
+  .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; font-weight: 700; text-wrap: balance; }
+  .lede { margin: 0; color: var(--muted); }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+  .facts li { background: var(--chip); border-radius: 999px; padding: 3px 12px; font-size: 14px; }
+
+  .picker { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 16px; }
+  .row { display: grid; gap: 8px; }
+  .row-label { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button {
+    font: inherit; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 10px;
+    padding: 6px 14px; cursor: pointer; min-width: 52px;
+  }
+  .seg button:hover { border-color: var(--accent); }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .seg button:focus-visible { outline: 3px solid var(--prop); outline-offset: 2px; }
+  .scen button { display: grid; gap: 0; text-align: left; padding: 6px 12px; }
+  .scen .sid { font-weight: 600; }
+  .scen .sub { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+
+  section { display: grid; gap: 12px; }
+  h2 { margin: 0; font-size: 22px; line-height: 1.25; text-wrap: balance; }
+  .cap { margin: 0; color: var(--muted); }
+  .video { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; background: var(--chip); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  .video video { width: 100%; height: 100%; display: block; background: #fff; }
+  .video .pending { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: var(--muted); }
+  .video .pending[hidden] { display: none; }   /* 숨긴 안내 상자가 영상 조작(진행 바 · 버튼)을 가로채지 않게 */
+
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; }
+  .card .name { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+  .big { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .big.fail { color: var(--bad); font-size: 17px; font-family: inherit; }
+  .meta { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .meta b { color: var(--ink); font-weight: 600; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .pill { justify-self: start; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 10px; background: var(--ok-soft); color: var(--prop); }
+  .pill.fail { background: var(--bad-soft); color: var(--bad); }
+
+  footer { color: var(--muted); font-size: 14px; display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 18px; }
+  footer p { margin: 0; }
+  footer a { color: var(--accent); }
+  footer a[aria-current="page"] { color: var(--ink); text-decoration: none; font-weight: 600; }
+  @media (max-width: 760px) {
+    .cards { grid-template-columns: 1fr; }
+    .picker { padding: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  body { margin: 0; }
+  .video video { object-fit: contain; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">AI-RAN coordination · multi-robot spatial alignment</div>
+    <h1>Spatial Alignment Viewer</h1>
+    <p class="lede">Watch how an AI-RAN edge brings a robot fleet into one shared coordinate frame. Pick a fleet size and a scenario to replay the integrated Sionna RT and Isaac Sim simulation: first our proposed coordination from above, then all three uploading schemes side by side on the same clock.</p>
+    <ul class="facts" aria-label="Simulation settings">
+      <li>Munich scene · Sionna RT + Isaac Sim</li>
+      <li>5.9 GHz · 20 MHz uplink</li>
+      <li>TDD 3:7 (300 ms UL per 1 s)</li>
+      <li>3–21 robots · 10 scenarios each</li>
+      <li>No timeout</li>
+    </ul>
+  </header>
+
+  <div class="picker">
+    <div class="row">
+      <div class="row-label" id="lab-n">Robots</div>
+      <div class="seg" id="pick-n" role="group" aria-labelledby="lab-n"></div>
+    </div>
+    <div class="row">
+      <div class="row-label" id="lab-s">Scenario · proposed latency</div>
+      <div class="seg scen" id="pick-s" role="group" aria-labelledby="lab-s"></div>
+    </div>
+    <div class="row">
+      <div class="row-label" id="lab-r">Playback speed</div>
+      <div class="seg" id="pick-r" role="group" aria-labelledby="lab-r"></div>
+    </div>
+  </div>
+
+  <section aria-labelledby="h-c">
+    <h2 id="h-c">Proposed coordination, seen from above</h2>
+    <p class="cap">The background is an Isaac Sim render of the scene, and each colored ring is a robot at its true position. Colored points are the feature point clouds (FPCs) the AI-RAN edge has received, placed with the alignments it has verified so far: until a robot is aligned, its FPCs float in the wrong place; once aligned, they snap onto the buildings.</p>
+    <div class="video"><video id="vid-c" controls playsinline muted preload="metadata"></video><div class="pending" id="pend-c" hidden></div></div>
+  </section>
+
+  <div class="cards" id="cards" aria-live="polite"></div>
+
+  <section aria-labelledby="h-a">
+    <h2 id="h-a">Three uploading schemes on the same clock</h2>
+    <p class="cap">Full FPC uploading sends every feature point cloud; likelihood-aware coordination requests only those of likely candidates; the proposed coordination also skips candidates between robots that are already aligned. Each panel shows the edge's map and its spatial alignment graph; the bars track the uploaded volume.</p>
+    <div class="video"><video id="vid-a" controls playsinline muted preload="metadata"></video><div class="pending" id="pend-a" hidden></div></div>
+  </section>
+
+  <footer>
+    <p>Latency runs from the start of descriptor uploading until the alignment graph is connected and the transformations are delivered. Uploaded volume counts descriptor and point-cloud payload bytes, including partial uploads. There is no timeout: every run continues until the graph is connected. The one exception is 3-robot scenario S05, where every candidate that would have aligned robot R2 received a likelihood below the threshold, so no scheme ever connects it.</p>
+    <p>More from this project: <a href="https://smart-wireless-lab.github.io/SA_Mag/SA-Scenario-Viewer/" aria-current="page">Simulation viewer</a> · <a href="https://smart-wireless-lab.github.io/SA_Mag/SA-Field-Test/">Field test</a> · <a href="https://smart-wireless-lab.github.io/SA_Mag/SA-Framework/">Framework</a></p>
+    <p>Smart Wireless Lab · Robotics and Computer Vision Lab · Inha University</p>
+  </footer>
+</div>
+
+<script type="application/json" id="data-scen">{"N03_S00":{"n":3,"Full":{"ok":true,"lat":179.0,"vol":61.4,"ver":142},"Threshold":{"ok":true,"lat":179.7,"vol":23.8,"ver":139},"Proposed":{"ok":true,"lat":179.5,"vol":6.1,"ver":2}},"N03_S01":{"n":3,"Full":{"ok":true,"lat":129.6,"vol":43.9,"ver":109},"Threshold":{"ok":true,"lat":131.7,"vol":16.4,"ver":109},"Proposed":{"ok":true,"lat":131.5,"vol":5.5,"ver":2}},"N03_S02":{"n":3,"Full":{"ok":true,"lat":112.9,"vol":38.2,"ver":72},"Threshold":{"ok":true,"lat":113.9,"vol":12.0,"ver":72},"Proposed":{"ok":true,"lat":113.3,"vol":11.5,"ver":53}},"N03_S03":{"n":3,"Full":{"ok":true,"lat":98.4,"vol":36.8,"ver":9},"Threshold":{"ok":true,"lat":99.7,"vol":6.2,"ver":8},"Proposed":{"ok":true,"lat":99.7,"vol":5.5,"ver":2}},"N03_S04":{"n":3,"Full":{"ok":true,"lat":142.6,"vol":47.3,"ver":188},"Threshold":{"ok":true,"lat":143.8,"vol":17.9,"ver":188},"Proposed":{"ok":true,"lat":142.5,"vol":17.6,"ver":103}},"N03_S05":{"n":3,"Full":{"ok":false,"lat":null,"vol":82.9,"ver":60},"Threshold":{"ok":false,"lat":null,"vol":22.2,"ver":54},"Proposed":{"ok":false,"lat":null,"vol":12.1,"ver":21}},"N03_S06":{"n":3,"Full":{"ok":true,"lat":116.7,"vol":35.4,"ver":75},"Threshold":{"ok":true,"lat":117.7,"vol":15.9,"ver":75},"Proposed":{"ok":true,"lat":117.7,"vol":9.5,"ver":16}},"N03_S07":{"n":3,"Full":{"ok":true,"lat":112.5,"vol":38.2,"ver":23},"Threshold":{"ok":true,"lat":113.4,"vol":13.7,"ver":23},"Proposed":{"ok":true,"lat":113.4,"vol":7.0,"ver":8}},"N03_S08":{"n":3,"Full":{"ok":true,"lat":109.5,"vol":46.2,"ver":32},"Threshold":{"ok":true,"lat":111.6,"vol":16.1,"ver":31},"Proposed":{"ok":true,"lat":111.6,"vol":10.2,"ver":4}},"N03_S09":{"n":3,"Full":{"ok":true,"lat":122.6,"vol":44.4,"ver":31},"Threshold":{"ok":true,"lat":124.5,"vol":10.0,"ver":31},"Proposed":{"ok":true,"lat":124.6,"vol":9.4,"ver":29}},"N06_S00":{"n":6,"Full":{"ok":true,"lat":272.3,"vol":131.7,"ver":838},"Threshold":{"ok":true,"lat":273.9,"vol":69.8,"ver":839},"Proposed":{"ok":true,"lat":166.6,"vol":28.0,"ver":45}},"N06_S01":{"n":6,"Full":{"ok":true,"lat":174.7,"vol":114.0,"ver":389},"Threshold":{"ok":true,"lat":176.4,"vol":50.1,"ver":393},"Proposed":{"ok":true,"lat":138.5,"vol":13.9,"ver":6}},"N06_S02":{"n":6,"Full":{"ok":true,"lat":202.3,"vol":133.1,"ver":478},"Threshold":{"ok":true,"lat":203.3,"vol":70.3,"ver":478},"Proposed":{"ok":true,"lat":191.5,"vol":30.0,"ver":127}},"N06_S03":{"n":6,"Full":{"ok":true,"lat":104.5,"vol":70.6,"ver":97},"Threshold":{"ok":true,"lat":105.9,"vol":23.1,"ver":96},"Proposed":{"ok":true,"lat":100.6,"vol":17.6,"ver":25}},"N06_S04":{"n":6,"Full":{"ok":true,"lat":222.5,"vol":138.8,"ver":532},"Threshold":{"ok":true,"lat":227.4,"vol":81.1,"ver":548},"Proposed":{"ok":true,"lat":139.7,"vol":24.4,"ver":104}},"N06_S05":{"n":6,"Full":{"ok":true,"lat":126.6,"vol":91.5,"ver":101},"Threshold":{"ok":true,"lat":127.6,"vol":33.4,"ver":101},"Proposed":{"ok":true,"lat":127.5,"vol":24.4,"ver":45}},"N06_S06":{"n":6,"Full":{"ok":true,"lat":124.4,"vol":78.8,"ver":111},"Threshold":{"ok":true,"lat":127.0,"vol":29.4,"ver":109},"Proposed":{"ok":true,"lat":127.3,"vol":19.0,"ver":14}},"N06_S07":{"n":6,"Full":{"ok":true,"lat":172.5,"vol":119.1,"ver":473},"Threshold":{"ok":true,"lat":179.3,"vol":88.6,"ver":497},"Proposed":{"ok":true,"lat":154.5,"vol":25.0,"ver":37}},"N06_S08":{"n":6,"Full":{"ok":true,"lat":115.3,"vol":81.3,"ver":160},"Threshold":{"ok":true,"lat":114.9,"vol":31.8,"ver":153},"Proposed":{"ok":true,"lat":113.5,"vol":23.1,"ver":60}},"N06_S09":{"n":6,"Full":{"ok":true,"lat":142.3,"vol":96.3,"ver":307},"Threshold":{"ok":true,"lat":146.0,"vol":50.0,"ver":313},"Proposed":{"ok":true,"lat":124.5,"vol":15.6,"ver":5}},"N09_S00":{"n":9,"Full":{"ok":true,"lat":154.3,"vol":154.0,"ver":320},"Threshold":{"ok":true,"lat":159.4,"vol":89.0,"ver":329},"Proposed":{"ok":true,"lat":121.3,"vol":53.6,"ver":159}},"N09_S01":{"n":9,"Full":{"ok":true,"lat":298.3,"vol":206.0,"ver":869},"Threshold":{"ok":true,"lat":306.3,"vol":136.9,"ver":893},"Proposed":{"ok":true,"lat":124.6,"vol":44.2,"ver":87}},"N09_S02":{"n":9,"Full":{"ok":true,"lat":184.3,"vol":188.4,"ver":460},"Threshold":{"ok":true,"lat":193.3,"vol":132.8,"ver":475},"Proposed":{"ok":true,"lat":124.4,"vol":45.3,"ver":139}},"N09_S03":{"n":9,"Full":{"ok":true,"lat":179.6,"vol":179.5,"ver":411},"Threshold":{"ok":true,"lat":184.4,"vol":117.1,"ver":422},"Proposed":{"ok":true,"lat":116.5,"vol":38.9,"ver":66}},"N09_S04":{"n":9,"Full":{"ok":true,"lat":261.6,"vol":212.0,"ver":688},"Threshold":{"ok":true,"lat":261.9,"vol":145.4,"ver":663},"Proposed":{"ok":true,"lat":131.5,"vol":56.1,"ver":171}},"N09_S05":{"n":9,"Full":{"ok":true,"lat":134.8,"vol":140.2,"ver":281},"Threshold":{"ok":true,"lat":138.3,"vol":80.5,"ver":293},"Proposed":{"ok":true,"lat":131.5,"vol":42.7,"ver":84}},"N09_S06":{"n":9,"Full":{"ok":true,"lat":173.7,"vol":169.0,"ver":488},"Threshold":{"ok":true,"lat":175.6,"vol":117.3,"ver":483},"Proposed":{"ok":true,"lat":120.4,"vol":35.1,"ver":110}},"N09_S07":{"n":9,"Full":{"ok":true,"lat":228.0,"vol":198.1,"ver":567},"Threshold":{"ok":true,"lat":234.4,"vol":148.5,"ver":584},"Proposed":{"ok":true,"lat":128.3,"vol":54.4,"ver":184}},"N09_S08":{"n":9,"Full":{"ok":true,"lat":189.5,"vol":185.7,"ver":443},"Threshold":{"ok":true,"lat":191.6,"vol":144.8,"ver":449},"Proposed":{"ok":true,"lat":114.3,"vol":45.2,"ver":138}},"N09_S09":{"n":9,"Full":{"ok":true,"lat":125.9,"vol":135.3,"ver":233},"Threshold":{"ok":true,"lat":127.9,"vol":51.2,"ver":239},"Proposed":{"ok":true,"lat":117.6,"vol":22.7,"ver":10}},"N12_S00":{"n":12,"Full":{"ok":true,"lat":180.3,"vol":242.5,"ver":449},"Threshold":{"ok":true,"lat":181.4,"vol":168.0,"ver":437},"Proposed":{"ok":true,"lat":126.8,"vol":84.6,"ver":154}},"N12_S01":{"n":12,"Full":{"ok":true,"lat":262.5,"vol":287.4,"ver":832},"Threshold":{"ok":true,"lat":289.5,"vol":197.6,"ver":952},"Proposed":{"ok":true,"lat":136.5,"vol":86.7,"ver":211}},"N12_S02":{"n":12,"Full":{"ok":true,"lat":288.3,"vol":270.5,"ver":874},"Threshold":{"ok":true,"lat":313.4,"vol":189.5,"ver":967},"Proposed":{"ok":true,"lat":118.6,"vol":51.6,"ver":135}},"N12_S03":{"n":12,"Full":{"ok":true,"lat":151.7,"vol":202.3,"ver":327},"Threshold":{"ok":true,"lat":144.3,"vol":118.2,"ver":276},"Proposed":{"ok":true,"lat":101.3,"vol":48.1,"ver":83}},"N12_S04":{"n":12,"Full":{"ok":true,"lat":323.3,"vol":284.3,"ver":971},"Threshold":{"ok":true,"lat":296.3,"vol":217.4,"ver":852},"Proposed":{"ok":true,"lat":147.3,"vol":102.1,"ver":240}},"N12_S05":{"n":12,"Full":{"ok":true,"lat":211.4,"vol":279.8,"ver":742},"Threshold":{"ok":true,"lat":215.0,"vol":220.0,"ver":739},"Proposed":{"ok":true,"lat":125.5,"vol":71.2,"ver":111}},"N12_S06":{"n":12,"Full":{"ok":true,"lat":193.4,"vol":247.1,"ver":579},"Threshold":{"ok":true,"lat":196.3,"vol":179.7,"ver":575},"Proposed":{"ok":true,"lat":124.5,"vol":60.3,"ver":158}},"N12_S07":{"n":12,"Full":{"ok":true,"lat":355.9,"vol":262.4,"ver":1054},"Threshold":{"ok":true,"lat":370.7,"vol":191.2,"ver":1091},"Proposed":{"ok":true,"lat":138.3,"vol":89.5,"ver":206}},"N12_S08":{"n":12,"Full":{"ok":true,"lat":529.0,"vol":279.1,"ver":2075},"Threshold":{"ok":true,"lat":551.0,"vol":203.9,"ver":2193},"Proposed":{"ok":true,"lat":190.6,"vol":143.4,"ver":364}},"N12_S09":{"n":12,"Full":{"ok":true,"lat":279.9,"vol":275.2,"ver":921},"Threshold":{"ok":true,"lat":277.0,"vol":198.7,"ver":893},"Proposed":{"ok":true,"lat":141.4,"vol":38.5,"ver":29}},"N15_S00":{"n":15,"Full":{"ok":true,"lat":356.7,"vol":341.2,"ver":1328},"Threshold":{"ok":true,"lat":197.3,"vol":226.9,"ver":535},"Proposed":{"ok":true,"lat":141.3,"vol":124.7,"ver":227}},"N15_S01":{"n":15,"Full":{"ok":true,"lat":287.3,"vol":354.2,"ver":866},"Threshold":{"ok":true,"lat":272.8,"vol":264.6,"ver":863},"Proposed":{"ok":true,"lat":129.8,"vol":94.8,"ver":184}},"N15_S02":{"n":15,"Full":{"ok":true,"lat":213.3,"vol":331.8,"ver":590},"Threshold":{"ok":true,"lat":280.6,"vol":230.2,"ver":868},"Proposed":{"ok":true,"lat":110.7,"vol":66.8,"ver":111}},"N15_S03":{"n":15,"Full":{"ok":true,"lat":179.0,"vol":276.1,"ver":512},"Threshold":{"ok":true,"lat":169.3,"vol":169.4,"ver":460},"Proposed":{"ok":true,"lat":104.8,"vol":60.3,"ver":92}},"N15_S04":{"n":15,"Full":{"ok":true,"lat":250.3,"vol":345.1,"ver":686},"Threshold":{"ok":true,"lat":284.0,"vol":260.4,"ver":862},"Proposed":{"ok":true,"lat":140.7,"vol":101.2,"ver":214}},"N15_S05":{"n":15,"Full":{"ok":true,"lat":186.5,"vol":291.4,"ver":644},"Threshold":{"ok":true,"lat":184.3,"vol":199.9,"ver":484},"Proposed":{"ok":true,"lat":115.6,"vol":66.6,"ver":63}},"N15_S06":{"n":15,"Full":{"ok":true,"lat":346.7,"vol":327.1,"ver":1288},"Threshold":{"ok":true,"lat":298.4,"vol":253.6,"ver":1030},"Proposed":{"ok":true,"lat":134.7,"vol":104.7,"ver":191}},"N15_S07":{"n":15,"Full":{"ok":true,"lat":788.4,"vol":311.5,"ver":2615},"Threshold":{"ok":true,"lat":718.5,"vol":233.7,"ver":2370},"Proposed":{"ok":true,"lat":151.3,"vol":132.7,"ver":270}},"N15_S08":{"n":15,"Full":{"ok":true,"lat":778.5,"vol":348.4,"ver":2925},"Threshold":{"ok":true,"lat":823.9,"vol":282.6,"ver":3311},"Proposed":{"ok":true,"lat":166.6,"vol":127.5,"ver":259}},"N15_S09":{"n":15,"Full":{"ok":true,"lat":264.8,"vol":341.7,"ver":868},"Threshold":{"ok":true,"lat":266.9,"vol":251.1,"ver":866},"Proposed":{"ok":true,"lat":132.4,"vol":46.5,"ver":37}},"N18_S00":{"n":18,"Full":{"ok":true,"lat":537.7,"vol":395.3,"ver":2210},"Threshold":{"ok":true,"lat":280.4,"vol":280.5,"ver":910},"Proposed":{"ok":true,"lat":156.6,"vol":169.3,"ver":288}},"N18_S01":{"n":18,"Full":{"ok":true,"lat":469.6,"vol":396.3,"ver":1699},"Threshold":{"ok":true,"lat":241.4,"vol":289.9,"ver":812},"Proposed":{"ok":true,"lat":124.9,"vol":111.8,"ver":144}},"N18_S02":{"n":18,"Full":{"ok":true,"lat":512.0,"vol":388.2,"ver":1797},"Threshold":{"ok":true,"lat":232.3,"vol":276.0,"ver":672},"Proposed":{"ok":true,"lat":124.7,"vol":107.7,"ver":158}},"N18_S03":{"n":18,"Full":{"ok":true,"lat":1100.3,"vol":372.3,"ver":4269},"Threshold":{"ok":true,"lat":347.0,"vol":258.8,"ver":1207},"Proposed":{"ok":true,"lat":132.3,"vol":118.8,"ver":184}},"N18_S04":{"n":18,"Full":{"ok":true,"lat":575.3,"vol":402.2,"ver":1926},"Threshold":{"ok":true,"lat":565.4,"vol":300.2,"ver":1937},"Proposed":{"ok":true,"lat":166.3,"vol":179.0,"ver":291}},"N18_S05":{"n":18,"Full":{"ok":true,"lat":360.8,"vol":402.9,"ver":1328},"Threshold":{"ok":true,"lat":291.3,"vol":304.9,"ver":824},"Proposed":{"ok":true,"lat":149.3,"vol":164.7,"ver":224}},"N18_S06":{"n":18,"Full":{"ok":true,"lat":727.6,"vol":384.7,"ver":2921},"Threshold":{"ok":true,"lat":406.9,"vol":283.4,"ver":1427},"Proposed":{"ok":true,"lat":233.3,"vol":251.2,"ver":536}},"N18_S07":{"n":18,"Full":{"ok":true,"lat":1155.3,"vol":369.5,"ver":3874},"Threshold":{"ok":true,"lat":757.3,"vol":259.7,"ver":2454},"Proposed":{"ok":true,"lat":157.9,"vol":162.4,"ver":267}},"N18_S08":{"n":18,"Full":{"ok":true,"lat":1058.3,"vol":417.9,"ver":4629},"Threshold":{"ok":true,"lat":926.9,"vol":328.9,"ver":3922},"Proposed":{"ok":true,"lat":173.7,"vol":195.3,"ver":306}},"N18_S09":{"n":18,"Full":{"ok":true,"lat":321.4,"vol":389.4,"ver":1131},"Threshold":{"ok":true,"lat":318.3,"vol":287.0,"ver":1101},"Proposed":{"ok":true,"lat":134.4,"vol":59.3,"ver":42}},"N21_S00":{"n":21,"Full":{"ok":true,"lat":983.3,"vol":443.7,"ver":3932},"Threshold":{"ok":true,"lat":558.4,"vol":316.2,"ver":2206},"Proposed":{"ok":true,"lat":220.3,"vol":274.5,"ver":495}},"N21_S01":{"n":21,"Full":{"ok":true,"lat":832.3,"vol":442.7,"ver":3333},"Threshold":{"ok":true,"lat":311.6,"vol":321.7,"ver":1067},"Proposed":{"ok":true,"lat":116.6,"vol":101.0,"ver":122}},"N21_S02":{"n":21,"Full":{"ok":true,"lat":595.3,"vol":436.2,"ver":2131},"Threshold":{"ok":true,"lat":283.9,"vol":318.2,"ver":936},"Proposed":{"ok":true,"lat":141.3,"vol":146.7,"ver":207}},"N21_S03":{"n":21,"Full":{"ok":true,"lat":1605.5,"vol":414.7,"ver":6234},"Threshold":{"ok":true,"lat":445.9,"vol":281.0,"ver":1639},"Proposed":{"ok":true,"lat":145.3,"vol":149.4,"ver":221}},"N21_S04":{"n":21,"Full":{"ok":true,"lat":700.4,"vol":454.5,"ver":2523},"Threshold":{"ok":true,"lat":432.3,"vol":345.7,"ver":1447},"Proposed":{"ok":true,"lat":240.3,"vol":301.8,"ver":589}},"N21_S05":{"n":21,"Full":{"ok":true,"lat":353.6,"vol":433.0,"ver":1400},"Threshold":{"ok":true,"lat":272.6,"vol":302.7,"ver":869},"Proposed":{"ok":true,"lat":134.3,"vol":134.1,"ver":189}},"N21_S06":{"n":21,"Full":{"ok":true,"lat":652.5,"vol":436.7,"ver":2573},"Threshold":{"ok":true,"lat":465.6,"vol":318.2,"ver":1729},"Proposed":{"ok":true,"lat":167.5,"vol":188.2,"ver":304}},"N21_S07":{"n":21,"Full":{"ok":true,"lat":1284.4,"vol":404.9,"ver":4625},"Threshold":{"ok":true,"lat":846.8,"vol":270.5,"ver":3008},"Proposed":{"ok":true,"lat":150.7,"vol":154.7,"ver":250}},"N21_S08":{"n":21,"Full":{"ok":true,"lat":1410.3,"vol":464.6,"ver":6239},"Threshold":{"ok":true,"lat":1254.4,"vol":362.5,"ver":5222},"Proposed":{"ok":true,"lat":239.3,"vol":306.5,"ver":516}},"N21_S09":{"n":21,"Full":{"ok":true,"lat":688.5,"vol":433.1,"ver":2641},"Threshold":{"ok":true,"lat":387.3,"vol":322.9,"ver":1412},"Proposed":{"ok":true,"lat":137.6,"vol":92.3,"ver":132}}}</script>
+<script type="application/json" id="data-vid">{"N03_S00":{"A":"media/A_N03_S00.mp4","pA":"media/poster_A_N03_S00.jpg","C":"media/C_N03_S00.mp4","pC":"media/poster_C_N03_S00.jpg"},"N03_S01":{"A":"media/A_N03_S01.mp4","pA":"media/poster_A_N03_S01.jpg","C":"media/C_N03_S01.mp4","pC":"media/poster_C_N03_S01.jpg"},"N03_S02":{"A":"media/A_N03_S02.mp4","pA":"media/poster_A_N03_S02.jpg","C":"media/C_N03_S02.mp4","pC":"media/poster_C_N03_S02.jpg"},"N03_S03":{"A":"media/A_N03_S03.mp4","pA":"media/poster_A_N03_S03.jpg","C":"media/C_N03_S03.mp4","pC":"media/poster_C_N03_S03.jpg"},"N03_S04":{"A":"media/A_N03_S04.mp4","pA":"media/poster_A_N03_S04.jpg","C":"media/C_N03_S04.mp4","pC":"media/poster_C_N03_S04.jpg"},"N03_S05":{"A":"media/A_N03_S05.mp4","pA":"media/poster_A_N03_S05.jpg","C":"media/C_N03_S05.mp4","pC":"media/poster_C_N03_S05.jpg"},"N03_S06":{"A":"media/A_N03_S06.mp4","pA":"media/poster_A_N03_S06.jpg","C":"media/C_N03_S06.mp4","pC":"media/poster_C_N03_S06.jpg"},"N03_S07":{"A":"media/A_N03_S07.mp4","pA":"media/poster_A_N03_S07.jpg","C":"media/C_N03_S07.mp4","pC":"media/poster_C_N03_S07.jpg"},"N03_S08":{"A":"media/A_N03_S08.mp4","pA":"media/poster_A_N03_S08.jpg","C":"media/C_N03_S08.mp4","pC":"media/poster_C_N03_S08.jpg"},"N03_S09":{"A":"media/A_N03_S09.mp4","pA":"media/poster_A_N03_S09.jpg","C":"media/C_N03_S09.mp4","pC":"media/poster_C_N03_S09.jpg"},"N06_S00":{"A":"media/A_N06_S00.mp4","pA":"media/poster_A_N06_S00.jpg","C":"media/C_N06_S00.mp4","pC":"media/poster_C_N06_S00.jpg"},"N06_S01":{"A":"media/A_N06_S01.mp4","pA":"media/poster_A_N06_S01.jpg","C":"media/C_N06_S01.mp4","pC":"media/poster_C_N06_S01.jpg"},"N06_S02":{"A":"media/A_N06_S02.mp4","pA":"media/poster_A_N06_S02.jpg","C":"media/C_N06_S02.mp4","pC":"media/poster_C_N06_S02.jpg"},"N06_S03":{"A":"media/A_N06_S03.mp4","pA":"media/poster_A_N06_S03.jpg","C":"media/C_N06_S03.mp4","pC":"media/poster_C_N06_S03.jpg"},"N06_S04":{"A":"media/A_N06_S04.mp4","pA":"media/poster_A_N06_S04.jpg","C":"media/C_N06_S04.mp4","pC":"media/poster_C_N06_S04.jpg"},"N06_S05":{"A":"media/A_N06_S05.mp4","pA":"media/poster_A_N06_S05.jpg","C":"media/C_N06_S05.mp4","pC":"media/poster_C_N06_S05.jpg"},"N06_S06":{"A":"media/A_N06_S06.mp4","pA":"media/poster_A_N06_S06.jpg","C":"media/C_N06_S06.mp4","pC":"media/poster_C_N06_S06.jpg"},"N06_S07":{"A":"media/A_N06_S07.mp4","pA":"media/poster_A_N06_S07.jpg","C":"media/C_N06_S07.mp4","pC":"media/poster_C_N06_S07.jpg"},"N06_S08":{"A":"media/A_N06_S08.mp4","pA":"media/poster_A_N06_S08.jpg","C":"media/C_N06_S08.mp4","pC":"media/poster_C_N06_S08.jpg"},"N06_S09":{"A":"media/A_N06_S09.mp4","pA":"media/poster_A_N06_S09.jpg","C":"media/C_N06_S09.mp4","pC":"media/poster_C_N06_S09.jpg"},"N09_S00":{"A":"media/A_N09_S00.mp4","pA":"media/poster_A_N09_S00.jpg","C":"media/C_N09_S00.mp4","pC":"media/poster_C_N09_S00.jpg"},"N09_S01":{"A":"media/A_N09_S01.mp4","pA":"media/poster_A_N09_S01.jpg","C":"media/C_N09_S01.mp4","pC":"media/poster_C_N09_S01.jpg"},"N09_S02":{"A":"media/A_N09_S02.mp4","pA":"media/poster_A_N09_S02.jpg","C":"media/C_N09_S02.mp4","pC":"media/poster_C_N09_S02.jpg"},"N09_S03":{"A":"media/A_N09_S03.mp4","pA":"media/poster_A_N09_S03.jpg","C":"media/C_N09_S03.mp4","pC":"media/poster_C_N09_S03.jpg"},"N09_S04":{"A":"media/A_N09_S04.mp4","pA":"media/poster_A_N09_S04.jpg","C":"media/C_N09_S04.mp4","pC":"media/poster_C_N09_S04.jpg"},"N09_S05":{"A":"media/A_N09_S05.mp4","pA":"media/poster_A_N09_S05.jpg","C":"media/C_N09_S05.mp4","pC":"media/poster_C_N09_S05.jpg"},"N09_S06":{"A":"media/A_N09_S06.mp4","pA":"media/poster_A_N09_S06.jpg","C":"media/C_N09_S06.mp4","pC":"media/poster_C_N09_S06.jpg"},"N09_S07":{"A":"media/A_N09_S07.mp4","pA":"media/poster_A_N09_S07.jpg","C":"media/C_N09_S07.mp4","pC":"media/poster_C_N09_S07.jpg"},"N09_S08":{"A":"media/A_N09_S08.mp4","pA":"media/poster_A_N09_S08.jpg","C":"media/C_N09_S08.mp4","pC":"media/poster_C_N09_S08.jpg"},"N09_S09":{"A":"media/A_N09_S09.mp4","pA":"media/poster_A_N09_S09.jpg","C":"media/C_N09_S09.mp4","pC":"media/poster_C_N09_S09.jpg"},"N12_S00":{"A":"media/A_N12_S00.mp4","pA":"media/poster_A_N12_S00.jpg","C":"media/C_N12_S00.mp4","pC":"media/poster_C_N12_S00.jpg"},"N12_S01":{"A":"media/A_N12_S01.mp4","pA":"media/poster_A_N12_S01.jpg","C":"media/C_N12_S01.mp4","pC":"media/poster_C_N12_S01.jpg"},"N12_S02":{"A":"media/A_N12_S02.mp4","pA":"media/poster_A_N12_S02.jpg","C":"media/C_N12_S02.mp4","pC":"media/poster_C_N12_S02.jpg"},"N12_S03":{"A":"media/A_N12_S03.mp4","pA":"media/poster_A_N12_S03.jpg","C":"media/C_N12_S03.mp4","pC":"media/poster_C_N12_S03.jpg"},"N12_S04":{"A":"media/A_N12_S04.mp4","pA":"media/poster_A_N12_S04.jpg","C":"media/C_N12_S04.mp4","pC":"media/poster_C_N12_S04.jpg"},"N12_S05":{"A":"media/A_N12_S05.mp4","pA":"media/poster_A_N12_S05.jpg","C":"media/C_N12_S05.mp4","pC":"media/poster_C_N12_S05.jpg"},"N12_S06":{"A":"media/A_N12_S06.mp4","pA":"media/poster_A_N12_S06.jpg","C":"media/C_N12_S06.mp4","pC":"media/poster_C_N12_S06.jpg"},"N12_S07":{"A":"media/A_N12_S07.mp4","pA":"media/poster_A_N12_S07.jpg","C":"media/C_N12_S07.mp4","pC":"media/poster_C_N12_S07.jpg"},"N12_S08":{"A":"media/A_N12_S08.mp4","pA":"media/poster_A_N12_S08.jpg","C":"media/C_N12_S08.mp4","pC":"media/poster_C_N12_S08.jpg"},"N12_S09":{"A":"media/A_N12_S09.mp4","pA":"media/poster_A_N12_S09.jpg","C":"media/C_N12_S09.mp4","pC":"media/poster_C_N12_S09.jpg"},"N15_S00":{"A":"media/A_N15_S00.mp4","pA":"media/poster_A_N15_S00.jpg","C":"media/C_N15_S00.mp4","pC":"media/poster_C_N15_S00.jpg"},"N15_S01":{"A":"media/A_N15_S01.mp4","pA":"media/poster_A_N15_S01.jpg","C":"media/C_N15_S01.mp4","pC":"media/poster_C_N15_S01.jpg"},"N15_S02":{"A":"media/A_N15_S02.mp4","pA":"media/poster_A_N15_S02.jpg","C":"media/C_N15_S02.mp4","pC":"media/poster_C_N15_S02.jpg"},"N15_S03":{"A":"media/A_N15_S03.mp4","pA":"media/poster_A_N15_S03.jpg","C":"media/C_N15_S03.mp4","pC":"media/poster_C_N15_S03.jpg"},"N15_S04":{"A":"media/A_N15_S04.mp4","pA":"media/poster_A_N15_S04.jpg","C":"media/C_N15_S04.mp4","pC":"media/poster_C_N15_S04.jpg"},"N15_S05":{"A":"media/A_N15_S05.mp4","pA":"media/poster_A_N15_S05.jpg","C":"media/C_N15_S05.mp4","pC":"media/poster_C_N15_S05.jpg"},"N15_S06":{"A":"media/A_N15_S06.mp4","pA":"media/poster_A_N15_S06.jpg","C":"media/C_N15_S06.mp4","pC":"media/poster_C_N15_S06.jpg"},"N15_S07":{"A":"media/A_N15_S07.mp4","pA":"media/poster_A_N15_S07.jpg","C":"media/C_N15_S07.mp4","pC":"media/poster_C_N15_S07.jpg"},"N15_S08":{"A":"media/A_N15_S08.mp4","pA":"media/poster_A_N15_S08.jpg","C":"media/C_N15_S08.mp4","pC":"media/poster_C_N15_S08.jpg"},"N15_S09":{"A":"media/A_N15_S09.mp4","pA":"media/poster_A_N15_S09.jpg","C":"media/C_N15_S09.mp4","pC":"media/poster_C_N15_S09.jpg"},"N18_S00":{"A":"media/A_N18_S00.mp4","pA":"media/poster_A_N18_S00.jpg","C":"media/C_N18_S00.mp4","pC":"media/poster_C_N18_S00.jpg"},"N18_S01":{"A":"media/A_N18_S01.mp4","pA":"media/poster_A_N18_S01.jpg","C":"media/C_N18_S01.mp4","pC":"media/poster_C_N18_S01.jpg"},"N18_S02":{"A":"media/A_N18_S02.mp4","pA":"media/poster_A_N18_S02.jpg","C":"media/C_N18_S02.mp4","pC":"media/poster_C_N18_S02.jpg"},"N18_S03":{"A":"media/A_N18_S03.mp4","pA":"media/poster_A_N18_S03.jpg","C":"media/C_N18_S03.mp4","pC":"media/poster_C_N18_S03.jpg"},"N18_S04":{"A":"media/A_N18_S04.mp4","pA":"media/poster_A_N18_S04.jpg","C":"media/C_N18_S04.mp4","pC":"media/poster_C_N18_S04.jpg"},"N18_S05":{"A":"media/A_N18_S05.mp4","pA":"media/poster_A_N18_S05.jpg","C":"media/C_N18_S05.mp4","pC":"media/poster_C_N18_S05.jpg"},"N18_S06":{"A":"media/A_N18_S06.mp4","pA":"media/poster_A_N18_S06.jpg","C":"media/C_N18_S06.mp4","pC":"media/poster_C_N18_S06.jpg"},"N18_S07":{"A":"media/A_N18_S07.mp4","pA":"media/poster_A_N18_S07.jpg","C":"media/C_N18_S07.mp4","pC":"media/poster_C_N18_S07.jpg"},"N18_S08":{"A":"media/A_N18_S08.mp4","pA":"media/poster_A_N18_S08.jpg","C":"media/C_N18_S08.mp4","pC":"media/poster_C_N18_S08.jpg"},"N18_S09":{"A":"media/A_N18_S09.mp4","pA":"media/poster_A_N18_S09.jpg","C":"media/C_N18_S09.mp4","pC":"media/poster_C_N18_S09.jpg"},"N21_S00":{"A":"media/A_N21_S00.mp4","pA":"media/poster_A_N21_S00.jpg","C":"media/C_N21_S00.mp4","pC":"media/poster_C_N21_S00.jpg"},"N21_S01":{"A":"media/A_N21_S01.mp4","pA":"media/poster_A_N21_S01.jpg","C":"media/C_N21_S01.mp4","pC":"media/poster_C_N21_S01.jpg"},"N21_S02":{"A":"media/A_N21_S02.mp4","pA":"media/poster_A_N21_S02.jpg","C":"media/C_N21_S02.mp4","pC":"media/poster_C_N21_S02.jpg"},"N21_S03":{"A":"media/A_N21_S03.mp4","pA":"media/poster_A_N21_S03.jpg","C":"media/C_N21_S03.mp4","pC":"media/poster_C_N21_S03.jpg"},"N21_S04":{"A":"media/A_N21_S04.mp4","pA":"media/poster_A_N21_S04.jpg","C":"media/C_N21_S04.mp4","pC":"media/poster_C_N21_S04.jpg"},"N21_S05":{"A":"media/A_N21_S05.mp4","pA":"media/poster_A_N21_S05.jpg","C":"media/C_N21_S05.mp4","pC":"media/poster_C_N21_S05.jpg"},"N21_S06":{"A":"media/A_N21_S06.mp4","pA":"media/poster_A_N21_S06.jpg","C":"media/C_N21_S06.mp4","pC":"media/poster_C_N21_S06.jpg"},"N21_S07":{"A":"media/A_N21_S07.mp4","pA":"media/poster_A_N21_S07.jpg","C":"media/C_N21_S07.mp4","pC":"media/poster_C_N21_S07.jpg"},"N21_S08":{"A":"media/A_N21_S08.mp4","pA":"media/poster_A_N21_S08.jpg","C":"media/C_N21_S08.mp4","pC":"media/poster_C_N21_S08.jpg"},"N21_S09":{"A":"media/A_N21_S09.mp4","pA":"media/poster_A_N21_S09.jpg","C":"media/C_N21_S09.mp4","pC":"media/poster_C_N21_S09.jpg"}}</script>
+<script>
+(function () {
+  const SC = JSON.parse(document.getElementById("data-scen").textContent);
+  const VID = JSON.parse(document.getElementById("data-vid").textContent);
+  const NS = [3, 6, 9, 12, 15, 18, 21];
+  const SCHEMES = [
+    ["Full", "Full FPC uploading", "--full"],
+    ["Threshold", "Likelihood-aware coordination", "--thr"],
+    ["Proposed", "Proposed coordination", "--prop"]
+  ];
+  const pad = n => String(n).padStart(2, "0");
+  const sidOf = (n, s) => "N" + pad(n) + "_S" + pad(s);
+  let cur = {"n": 12, "s": 2};
+  try {
+    const m = (location.hash || "").match(/^#N(\d{2})-S(\d{2})$/);
+    if (m && NS.includes(+m[1]) && +m[2] < 10) cur = { n: +m[1], s: +m[2] };
+    else {
+      const saved = JSON.parse(localStorage.getItem("sav-pick") || "null");
+      if (saved && NS.includes(saved.n) && saved.s >= 0 && saved.s < 10) cur = saved;
+    }
+  } catch (e) { /* storage may be unavailable */ }
+
+  const pickN = document.getElementById("pick-n"), pickS = document.getElementById("pick-s");
+  NS.forEach(n => {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "n-" + n; b.textContent = n;
+    b.addEventListener("click", () => select(n, cur.s, true));
+    pickN.appendChild(b);
+  });
+  for (let s = 0; s < 10; s++) {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "s-" + s;
+    const a = document.createElement("span"); a.className = "sid"; a.textContent = "S" + pad(s);
+    const t = document.createElement("span"); t.className = "sub";
+    b.append(a, t);
+    b.addEventListener("click", () => select(cur.n, s, true));
+    pickS.appendChild(b);
+  }
+
+  let rate = 1;
+  const RATES = [0.5, 1, 1.5, 2], pickR = document.getElementById("pick-r");
+  function applyRate() {
+    ["vid-c", "vid-a"].forEach(id => { const v = document.getElementById(id); v.defaultPlaybackRate = rate; v.playbackRate = rate; });
+    RATES.forEach(x => document.getElementById("r-" + x).setAttribute("aria-pressed", String(x === rate)));
+  }
+  RATES.forEach(x => {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = "r-" + x; b.textContent = x + "×";
+    b.addEventListener("click", () => { rate = x; applyRate(); });
+    pickR.appendChild(b);
+  });
+  ["vid-c", "vid-a"].forEach(id => document.getElementById(id).addEventListener("loadedmetadata", e => { e.target.playbackRate = rate; }));
+  applyRate();
+
+  function setVideo(el, pend, url, label, poster) {
+    if (url) {
+      pend.hidden = true;
+      if (el.getAttribute("src") !== url) { el.poster = poster || ""; el.setAttribute("src", url); el.load(); }
+    } else {
+      el.removeAttribute("poster"); el.removeAttribute("src"); el.load();
+      pend.textContent = label + " for this scenario is still rendering. Check back shortly.";
+      pend.hidden = false;
+    }
+  }
+
+  function card(key, name, colorVar, r) {
+    const c = document.createElement("div"); c.className = "card";
+    const h = document.createElement("div"); h.className = "name";
+    const sw = document.createElement("span"); sw.className = "swatch"; sw.style.background = "var(" + colorVar + ")";
+    const nm = document.createElement("span"); nm.textContent = name;
+    h.append(sw, nm);
+    const big = document.createElement("div");
+    const pill = document.createElement("span");
+    if (r.ok) {
+      big.className = "big"; big.textContent = r.lat.toFixed(0) + " s";
+      pill.className = "pill"; pill.textContent = "Fleet-wide SA reached";
+    } else {
+      big.className = "big fail"; big.textContent = "Not connected";
+      pill.className = "pill fail"; pill.textContent = "Fleet-wide SA not reached";
+    }
+    const m = document.createElement("div"); m.className = "meta";
+    const v = document.createElement("b"); v.textContent = r.vol.toFixed(0) + " MB";
+    const k = document.createElement("b"); k.textContent = r.ver;
+    m.append("Uploaded ", v, " · verifications ", k);
+    c.append(h, big, m, pill);
+    return c;
+  }
+
+  function select(n, s, user) {
+    cur = { n, s };
+    NS.forEach(x => document.getElementById("n-" + x).setAttribute("aria-pressed", String(x === n)));
+    for (let i = 0; i < 10; i++) {
+      const b = document.getElementById("s-" + i);
+      b.setAttribute("aria-pressed", String(i === s));
+      const p = SC[sidOf(n, i)].Proposed;
+      b.querySelector(".sub").textContent = p.ok ? Math.round(p.lat) + " s" : "no SA";
+    }
+    const sid = sidOf(n, s), r = SC[sid], v = VID[sid] || {};
+    const cards = document.getElementById("cards"); cards.replaceChildren();
+    SCHEMES.forEach(([k, name, cv]) => cards.appendChild(card(k, name, cv, r[k])));
+    setVideo(document.getElementById("vid-c"), document.getElementById("pend-c"), v.C, "The bird's-eye video", v.pC);
+    setVideo(document.getElementById("vid-a"), document.getElementById("pend-a"), v.A, "The three-scheme video", v.pA);
+    if (user && v.C) { const vc = document.getElementById("vid-c"); vc.play().catch(() => {}); }
+    if (user) {                                     // 직접 고른 것만 기억(첫 방문은 대표 시나리오)
+      try { localStorage.setItem("sav-pick", JSON.stringify(cur)); } catch (e) { /* ignore */ }
+      try { history.replaceState(null, "", "#N" + pad(n) + "-S" + pad(s)); } catch (e) { /* ignore */ }
+    }
+  }
+  window.addEventListener("hashchange", () => {
+    const m = (location.hash || "").match(/^#N(\d{2})-S(\d{2})$/);
+    if (m && NS.includes(+m[1]) && +m[2] < 10) select(+m[1], +m[2], false);
+  });
+  select(cur.n, cur.s, false);
+})();
+</script>
+</body>
+</html>
